@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>طلبات البرامج</title>
+    <link rel="stylesheet" href="style.css?v=3.7">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .back-btn {
+            padding: 10px 20px;
+            background: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+        }
+        
+        .back-btn:hover {
+            background: var(--border-color);
+        }
+
+        .reports-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .report-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            transition: transform 0.2s;
+        }
+
+        .report-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .report-info {
+            flex: 1;
+        }
+
+        .report-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .report-meta {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-desc {
+            background: rgba(var(--primary-rgb), 0.05);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 0.5rem;
+            color: var(--text-color);
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .status-completed {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .action-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            margin-right: 10px;
+            transition: opacity 0.2s;
+        }
+
+        .action-btn.complete {
+            background: #10b981;
+        }
+
+        .action-btn:hover {
+            opacity: 0.9;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem;
+            color: var(--text-light);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="dashboard.html" class="back-btn">
+                <i class="fas fa-arrow-right"></i>
+                عودة للوحة التحكم
+            </a>
+            <h1>طلبات البرامج</h1>
+        </div>
+
+        <div id="reports-list" class="reports-grid">
+            <!-- Reports will be loaded here -->
+        </div>
+    </div>
+
+    <script>
+        // Check login
+        if (localStorage.getItem('isAdmin') !== 'true') {
+            window.location.href = 'login.html';
+        }
+
+        // Apply theme
+        const currentTheme = localStorage.getItem('siteTheme') || 'light';
+        document.documentElement.setAttribute('data-theme', currentTheme);
+
+        function loadRequests() {
+            const requests = JSON.parse(localStorage.getItem('programRequests') || '[]');
+            const container = document.getElementById('reports-list');
+            
+            if (requests.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox empty-icon"></i>
+                        <h2>لا توجد طلبات حالياً</h2>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = requests.reverse().map(req => `
+                <div class="report-card" id="req-${req.id}">
+                    <div class="report-info">
+                        <div class="report-title">
+                            ${req.name}
+                            <span class="status-badge status-${req.status}">
+                                ${req.status === 'completed' ? 'تم التنفيذ' : 'قيد الانتظار'}
+                            </span>
+                        </div>
+                        <div class="report-meta">
+                            <i class="far fa-calendar-alt"></i> ${req.date}
+                        </div>
+                        ${req.description ? `<div class="report-desc">${req.description}</div>` : ''}
+                    </div>
+                    <div class="report-actions">
+                        ${req.status !== 'completed' ? `
+                            <button onclick="markCompleted(${req.id})" class="action-btn complete">
+                                <i class="fas fa-check"></i> تم
+                            </button>
+                        ` : ''}
+                        <button onclick="deleteRequest(${req.id})" class="action-btn">
+                            <i class="fas fa-trash"></i> حذف
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function markCompleted(id) {
+            if (!confirm('هل تم تنفيذ هذا الطلب وإضافة البرنامج؟')) return;
+            
+            const requests = JSON.parse(localStorage.getItem('programRequests') || '[]');
+            const updated = requests.map(r => {
+                if (r.id === id) r.status = 'completed';
+                return r;
+            });
+            
+            localStorage.setItem('programRequests', JSON.stringify(updated));
+            loadRequests();
+        }
+
+        function deleteRequest(id) {
+            if (!confirm('هل أنت متأكد من حذف هذا الطلب؟')) return;
+            
+            const requests = JSON.parse(localStorage.getItem('programRequests') || '[]');
+            const filtered = requests.filter(r => r.id !== id);
+            
+            localStorage.setItem('programRequests', JSON.stringify(filtered));
+            loadRequests();
+        }
+
+        // Initial load
+        loadRequests();
+    </script>
+</body>
+</html>

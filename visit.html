@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الإحصائيات - لوحة التحكم</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .page-container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 2rem;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 2rem;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        /* Ensure stats are visible */
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin: 3rem auto;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <a href="dashboard.html" class="back-link">← العودة للوحة التحكم</a>
+        
+        <h1>إحصائيات الموقع</h1>
+        
+        <div class="stats-container" id="stats-container">
+            <div class="stats-card">
+                <div class="stats-icon"><i class="fas fa-calendar-day"></i></div>
+                <div class="stats-info">
+                    <h3>زيارات اليوم</h3>
+                    <p id="stats-daily">0</p>
+                </div>
+            </div>
+            <div class="stats-card">
+                <div class="stats-icon"><i class="fas fa-calendar-alt"></i></div>
+                <div class="stats-info">
+                    <h3>زيارات الشهر</h3>
+                    <p id="stats-monthly">0</p>
+                </div>
+            </div>
+            <div class="stats-card">
+                <div class="stats-icon"><i class="fas fa-calendar"></i></div>
+                <div class="stats-info">
+                    <h3>زيارات السنة</h3>
+                    <p id="stats-yearly">0</p>
+                </div>
+            </div>
+            <div class="stats-card">
+                <div class="stats-icon"><i class="fas fa-chart-line"></i></div>
+                <div class="stats-info">
+                    <h3>إجمالي الزيارات</h3>
+                    <p id="stats-total">0</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auth Check
+        if (localStorage.getItem('isAdmin') !== 'true') {
+            window.location.href = 'login.html';
+        }
+
+        // Load Stats
+        document.addEventListener('DOMContentLoaded', () => {
+            const stats = JSON.parse(localStorage.getItem('siteStats') || '{}');
+            
+            if (stats.daily !== undefined) {
+                document.getElementById('stats-daily').textContent = stats.daily;
+                document.getElementById('stats-monthly').textContent = stats.monthly;
+                document.getElementById('stats-yearly').textContent = stats.yearly;
+                document.getElementById('stats-total').textContent = stats.total;
+            }
+        });
+    </script>
+</body>
+</html>

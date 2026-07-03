@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Software - Software Download Center</title>
+    <link rel="stylesheet" href="style.css?v=3.7">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .request-container {
+            max-width: 600px;
+            margin: 3rem auto;
+            padding: 2rem;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .header-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 2rem;
+            color: var(--text-color);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.2);
+        }
+
+        textarea.form-input {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .submit-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .success-message {
+            display: none;
+            text-align: center;
+            color: #10b981;
+            margin-top: 1rem;
+            font-weight: bold;
+            padding: 1rem;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 12px;
+        }
+    </style>
+</head>
+<body>
+    <header id="top" class="site-header">
+        <div class="lang-switcher">
+            <button class="lang-btn" id="theme-toggle" title="Switch Theme">
+                <i class="fas fa-moon"></i>
+            </button>
+            <button class="lang-btn" data-lang="ar">عربي</button>
+            <button class="lang-btn" data-lang="ku">کوردی</button>
+            <button class="lang-btn" data-lang="en">English</button>
+        </div>
+        <div class="container">
+            <h1 id="site-title" class="site-title">مركز تحميل البرامج</h1>
+            <p id="site-desc" class="site-desc">أفضل البرامج لجهازك في مكان واحد</p>
+            
+            <nav class="header-nav">
+                <a href="index.html" class="nav-link nav-home">Home</a>
+                <a href="request.html" class="nav-link nav-request active">Request</a>
+                <a href="faq.html" class="nav-link nav-faq">FAQ</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="request-container">
+            <h2 class="header-title" id="request-title">Request Software</h2>
+            <form id="request-form" onsubmit="submitRequest(event)">
+                <div class="form-group">
+                    <label class="form-label" id="label-name">Program Name</label>
+                    <input type="text" class="form-input" id="program-name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" id="label-desc">Description (Optional)</label>
+                    <textarea class="form-input" id="program-desc"></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn" id="btn-submit">Send Request</button>
+            </form>
+            <div id="success-msg" class="success-message">
+                Request sent successfully! We will review it soon.
+            </div>
+        </div>
+    </div>
+    
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-content">
+                <p id="footer-text"></p>
+                <div class="footer-social">
+                    <a href="https://www.instagram.com/ayub.bamarny99/" target="_blank" rel="noopener noreferrer" class="social-icon instagram" title="Instagram">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="https://www.tiktok.com/@ayub_gam1ng" target="_blank" rel="noopener noreferrer" class="social-icon tiktok" title="TikTok">
+                        <i class="fab fa-tiktok"></i>
+                    </a>
+                </div>
+                <a href="login.html" style="font-size: 0.8rem; opacity: 0.5; color: white; text-decoration: none; margin-top: 10px; display: inline-block;">Admin Login</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="data.js?v=3.9"></script>
+    <script>
+        // Language handling
+        let currentLang = localStorage.getItem('siteLang') || 'ku';
+        
+        function updateLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('siteLang', lang);
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+            
+            // Update UI text
+            const t = translations[lang];
+            
+            document.getElementById('site-title').textContent = t.siteTitle;
+            document.getElementById('site-desc').textContent = t.siteDesc;
+            document.querySelector('.nav-home').textContent = t.home;
+            document.querySelector('.nav-faq').textContent = t.faq;
+            document.querySelector('.nav-request').textContent = t.request;
+            
+            document.getElementById('request-title').textContent = t.request;
+            document.getElementById('label-name').textContent = t.requestForm.programName;
+            document.getElementById('label-desc').textContent = t.requestForm.description;
+            document.getElementById('btn-submit').textContent = t.requestForm.submit;
+            document.getElementById('success-msg').textContent = t.requestForm.success;
+            
+            document.getElementById('footer-text').innerHTML = t.footerText;
+        }
+
+        // Theme handling
+        const themeToggle = document.getElementById('theme-toggle');
+        const icon = themeToggle.querySelector('i');
+        let currentTheme = localStorage.getItem('siteTheme') || 'light';
+
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('siteTheme', theme);
+            icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            setTheme(newTheme);
+        });
+
+        // Initialize
+        setTheme(currentTheme);
+        updateLanguage(currentLang);
+
+        // Language buttons
+        document.querySelectorAll('.lang-btn[data-lang]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                updateLanguage(btn.dataset.lang);
+            });
+        });
+
+        // Submit Logic
+        function submitRequest(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('program-name').value;
+            const desc = document.getElementById('program-desc').value;
+            
+            const requests = JSON.parse(localStorage.getItem('programRequests') || '[]');
+            const newRequest = {
+                id: Date.now(),
+                name: name,
+                description: desc,
+                date: new Date().toLocaleDateString('en-US'),
+                status: 'pending'
+            };
+            
+            requests.push(newRequest);
+            localStorage.setItem('programRequests', JSON.stringify(requests));
+            
+            // Show success
+            const form = document.getElementById('request-form');
+            const msg = document.getElementById('success-msg');
+            
+            form.style.display = 'none';
+            msg.style.display = 'block';
+            
+            // Optional: Send mailto as fallback/notification
+            // window.location.href = `mailto:ayub.p2025@gmail.com?subject=Software Request: ${name}&body=${desc}`;
+        }
+    </script>
+</body>
+</html>

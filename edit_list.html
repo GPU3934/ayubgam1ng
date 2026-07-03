@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تعديل البرامج - لوحة التحكم</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .admin-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .program-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-color);
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+        }
+        .program-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .program-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+        .program-name {
+            font-weight: bold;
+            color: var(--text-color);
+        }
+        .edit-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .back-link {
+            display: block;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-family: inherit;
+        }
+        .submit-btn {
+            background: var(--primary-color);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        .search-box {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        if (localStorage.getItem('isAdmin') !== 'true') {
+            window.location.href = 'login.html';
+        }
+    </script>
+    <div class="container">
+        <a href="dashboard.html" class="back-link" id="mainBackLink">← العودة للوحة التحكم</a>
+        <a onclick="showList()" class="back-link" id="formBackLink" style="display: none;">← العودة للقائمة</a>
+        
+        <div class="admin-container">
+            <h2 id="pageTitle" style="margin-bottom: 2rem; text-align: center;">تعديل البرامج</h2>
+            
+            <!-- List View -->
+            <div id="listView">
+                <input type="text" id="searchInput" class="search-box" placeholder="ابحث عن برنامج...">
+                <div id="programsList"></div>
+            </div>
+
+            <!-- Edit Form -->
+            <form id="editForm" style="display: none;">
+                <input type="hidden" id="editId">
+                <div class="form-group">
+                    <label>اسم البرنامج</label>
+                    <input type="text" id="name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>الوصف (عربي)</label>
+                    <textarea id="desc_ar" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>الوصف (كردي)</label>
+                    <textarea id="desc_ku" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>الوصف (إنجليزي)</label>
+                    <textarea id="desc_en" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>الإصدار</label>
+                    <input type="text" id="version" required>
+                </div>
+
+                <div class="form-group">
+                    <label>لوغو البرنامج</label>
+                    <input type="text" id="icon" required>
+                </div>
+
+                <div class="form-group">
+                    <label>الفئة (القسم)</label>
+                    <select id="category" required>
+                        <option value="design">تصميم ومونتاج</option>
+                        <option value="office">مكتبية</option>
+                        <option value="development">برمجة</option>
+                        <option value="utilities">أدوات</option>
+                        <option value="browsers">متصفحات</option>
+                        <option value="media">ميديا</option>
+                        <option value="games">ألعاب</option>
+                        <option value="drivers">تعريفات</option>
+                        <option value="systems">أنظمة تشغيل</option>
+                        <option value="vpn">VPN</option>
+                        <option value="antivirus">حماية</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>رابط التحميل</label>
+                    <input type="text" id="downloadUrl" required>
+                </div>
+
+                <button type="submit" class="submit-btn">حفظ التعديلات</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="data.js?v=3.8"></script>
+    <script>
+        let allPrograms = [...programs];
+        
+        // Load custom programs
+        const customPrograms = JSON.parse(localStorage.getItem('customPrograms') || '[]');
+        if (customPrograms.length > 0) {
+            allPrograms.push(...customPrograms);
+        }
+
+        // Apply edits
+        const editedPrograms = JSON.parse(localStorage.getItem('editedPrograms') || '{}');
+        allPrograms = allPrograms.map(p => editedPrograms[p.id] ? {...p, ...editedPrograms[p.id]} : p);
+
+        // Filter deleted
+        const deletedIds = JSON.parse(localStorage.getItem('deletedPrograms') || '[]');
+        allPrograms = allPrograms.filter(p => !deletedIds.includes(p.id));
+
+        const programsList = document.getElementById('programsList');
+        const listView = document.getElementById('listView');
+        const editForm = document.getElementById('editForm');
+        const mainBackLink = document.getElementById('mainBackLink');
+        const formBackLink = document.getElementById('formBackLink');
+        const pageTitle = document.getElementById('pageTitle');
+
+        function renderList(items) {
+            programsList.innerHTML = items.map(p => `
+                <div class="program-item">
+                    <div class="program-info">
+                        <img src="${p.icon}" class="program-icon" onerror="this.src='placeholder.png'">
+                        <span class="program-name">${p.name}</span>
+                    </div>
+                    <button onclick="editProgram(${p.id})" class="edit-btn">
+                        <i class="fas fa-edit"></i> تعديل
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function showList() {
+            listView.style.display = 'block';
+            editForm.style.display = 'none';
+            mainBackLink.style.display = 'block';
+            formBackLink.style.display = 'none';
+            pageTitle.textContent = 'تعديل البرامج';
+        }
+
+        function editProgram(id) {
+            const program = allPrograms.find(p => p.id === id);
+            if (!program) return;
+
+            document.getElementById('editId').value = program.id;
+            document.getElementById('name').value = program.name;
+            document.getElementById('desc_ar').value = program.desc_ar || '';
+            document.getElementById('desc_ku').value = program.desc_ku || '';
+            document.getElementById('desc_en').value = program.desc_en || '';
+            document.getElementById('version').value = program.version;
+            document.getElementById('icon').value = program.icon;
+            document.getElementById('category').value = program.category;
+            document.getElementById('downloadUrl').value = program.downloadUrl;
+
+            listView.style.display = 'none';
+            editForm.style.display = 'block';
+            mainBackLink.style.display = 'none';
+            formBackLink.style.display = 'block';
+            pageTitle.textContent = 'تعديل: ' + program.name;
+        }
+
+        document.getElementById('editForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const id = parseInt(document.getElementById('editId').value);
+            const updatedData = {
+                id: id,
+                name: document.getElementById('name').value,
+                desc_ar: document.getElementById('desc_ar').value,
+                desc_ku: document.getElementById('desc_ku').value,
+                desc_en: document.getElementById('desc_en').value,
+                version: document.getElementById('version').value,
+                icon: document.getElementById('icon').value,
+                category: document.getElementById('category').value,
+                downloadUrl: document.getElementById('downloadUrl').value
+            };
+
+            // Check if custom
+            let customs = JSON.parse(localStorage.getItem('customPrograms') || '[]');
+            const customIndex = customs.findIndex(p => p.id === id);
+
+            if (customIndex !== -1) {
+                // Update custom program
+                customs[customIndex] = {...customs[customIndex], ...updatedData};
+                localStorage.setItem('customPrograms', JSON.stringify(customs));
+            } else {
+                // Add to edited list (for static programs)
+                const edits = JSON.parse(localStorage.getItem('editedPrograms') || '{}');
+                edits[id] = updatedData;
+                localStorage.setItem('editedPrograms', JSON.stringify(edits));
+            }
+
+            alert('تم حفظ التعديلات بنجاح');
+            location.reload();
+        });
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = allPrograms.filter(p => 
+                p.name.toLowerCase().includes(term) || 
+                (p.desc_ar && p.desc_ar.includes(term)) ||
+                (p.desc_en && p.desc_en.toLowerCase().includes(term))
+            );
+            renderList(filtered);
+        });
+
+        renderList(allPrograms);
+    </script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حذف البرامج - لوحة التحكم</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .admin-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .program-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-color);
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+        }
+        .program-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .program-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+        .program-name {
+            font-weight: bold;
+            color: var(--text-color);
+        }
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .delete-btn:hover {
+            opacity: 0.9;
+        }
+        .back-link {
+            display: block;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        .search-box {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        if (localStorage.getItem('isAdmin') !== 'true') {
+            window.location.href = 'login.html';
+        }
+    </script>
+    <div class="container">
+        <a href="dashboard.html" class="back-link">← العودة للوحة التحكم</a>
+        
+        <div class="admin-container">
+            <h2 style="margin-bottom: 2rem; text-align: center;">حذف البرامج</h2>
+            
+            <input type="text" id="searchInput" class="search-box" placeholder="ابحث عن برنامج...">
+            <div id="programsList"></div>
+        </div>
+    </div>
+
+    <script src="data.js?v=3.8"></script>
+    <script>
+        // Load programs
+        let allPrograms = [...programs];
+        
+        // Load custom programs
+        const customPrograms = JSON.parse(localStorage.getItem('customPrograms') || '[]');
+        if (customPrograms.length > 0) {
+            allPrograms.push(...customPrograms);
+        }
+
+        // Filter out deleted programs
+        const deletedIds = JSON.parse(localStorage.getItem('deletedPrograms') || '[]');
+        allPrograms = allPrograms.filter(p => !deletedIds.includes(p.id));
+
+        const programsList = document.getElementById('programsList');
+        const searchInput = document.getElementById('searchInput');
+
+        function renderList(items) {
+            programsList.innerHTML = items.map(p => `
+                <div class="program-item">
+                    <div class="program-info">
+                        <img src="${p.icon}" class="program-icon" onerror="this.src='placeholder.png'">
+                        <span class="program-name">${p.name}</span>
+                    </div>
+                    <button onclick="deleteProgram(${p.id})" class="delete-btn">
+                        <i class="fas fa-trash-alt"></i> حذف
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function deleteProgram(id) {
+            if (!confirm('هل أنت متأكد من حذف هذا البرنامج؟')) return;
+
+            // Check if it's a custom program
+            let customs = JSON.parse(localStorage.getItem('customPrograms') || '[]');
+            const customIndex = customs.findIndex(p => p.id === id);
+            
+            if (customIndex !== -1) {
+                // Remove from custom programs
+                customs.splice(customIndex, 1);
+                localStorage.setItem('customPrograms', JSON.stringify(customs));
+            } else {
+                // Add to deleted list (for static programs)
+                const deleted = JSON.parse(localStorage.getItem('deletedPrograms') || '[]');
+                deleted.push(id);
+                localStorage.setItem('deletedPrograms', JSON.stringify(deleted));
+            }
+
+            alert('تم الحذف بنجاح');
+            location.reload();
+        }
+
+        renderList(allPrograms);
+
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = allPrograms.filter(p => 
+                p.name.toLowerCase().includes(term) || 
+                (p.desc_ar && p.desc_ar.includes(term)) ||
+                (p.desc_en && p.desc_en.toLowerCase().includes(term))
+            );
+            renderList(filtered);
+        });
+    </script>
+</body>
+</html>

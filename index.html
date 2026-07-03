@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ayub_gam1ng</title>
+    <link rel="stylesheet" href="style.css?v=5.0">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Animated Background Shapes -->
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <header id="top" class="site-header">
+        <div class="container">
+            <div class="header-top">
+                <div class="logo-area">
+                    <div class="logo-icon"><i class="fas fa-download"></i></div>
+                    <div>
+                        <h1 class="site-title" id="site-title">ayub_gam1ng</h1>
+                    </div>
+                </div>
+                <div class="lang-switcher">
+                    <button class="lang-btn" id="theme-toggle" title="Switch Theme">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="lang-btn" data-lang="ar">عربي</button>
+                    <button class="lang-btn" data-lang="ku">کوردی</button>
+                    <button class="lang-btn" data-lang="en">English</button>
+                </div>
+            </div>
+            <nav class="header-nav">
+                <a href="index.html" class="nav-link nav-home-link"><i class="fas fa-home"></i> <span class="nav-home">Home</span></a>
+                <a href="index.html#games" class="nav-link nav-games-link"><i class="fas fa-gamepad"></i> <span class="nav-games">Games</span></a>
+                <a href="index.html#game_launchers" class="nav-link nav-launchers-link"><i class="fas fa-rocket"></i> <span class="nav-launchers">Launchers</span></a>
+                <a href="faq.html" class="nav-link nav-faq-link"><i class="fas fa-question-circle"></i> <span class="nav-faq">FAQ</span></a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <h2 class="hero-title" id="site-desc">أفضل البرامج لجهازك في مكان واحد</h2>
+            <p class="hero-subtitle">اكتشف أحدث البرامج والتطبيقات والأدوات لنظام ويندوز</p>
+            <div class="search-box">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="search-input" placeholder="ابحث عن برنامج...">
+            </div>
+        </section>
+
+        <!-- Stats Dashboard -->
+        <div class="stats-dashboard">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <h3 id="stats-daily">0</h3>
+                    <p data-i18n="statsDaily">زيارات اليوم</p>
+                </div>
+                <div class="stat-item">
+                    <h3 id="stats-monthly">0</h3>
+                    <p data-i18n="statsMonthly">زيارات الشهر</p>
+                </div>
+                <div class="stat-item">
+                    <h3 id="stats-yearly">0</h3>
+                    <p data-i18n="statsYearly">زيارات السنة</p>
+                </div>
+                <div class="stat-item">
+                    <h3 id="stats-total">0</h3>
+                    <p data-i18n="statsTotal">إجمالي الزيارات</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categories -->
+        <div class="categories-container" id="categories">
+            <!-- Categories will be added by JS -->
+        </div>
+
+        <!-- Programs Grid -->
+        <div class="programs-grid" id="programs-grid">
+            <!-- Programs will be added by JS -->
+        </div>
+    </div>
+
+    <!-- Detail Overlay -->
+    <div id="program-detail-overlay" class="program-detail-overlay">
+        <div class="program-detail-card">
+            <button class="detail-close-btn" onclick="closeProgramDetail()">&times;</button>
+            <div class="detail-header">
+                <div class="detail-icon-wrap">
+                    <img id="detail-icon" alt="" class="detail-icon">
+                </div>
+                <div class="detail-header-text">
+                    <h2 id="detail-title" class="detail-title"></h2>
+                    <p id="detail-meta" class="detail-meta"></p>
+                </div>
+            </div>
+            <div class="detail-body">
+                <p id="detail-desc" class="detail-desc"></p>
+                <div class="detail-stats">
+                    <span id="detail-version" class="detail-tag"></span>
+                    <span id="detail-downloads" class="detail-tag"></span>
+                    <span id="detail-category" class="detail-tag"></span>
+                </div>
+            </div>
+            <div class="detail-actions">
+                <a id="detail-download-link" href="#" target="_blank" rel="noopener noreferrer" class="download-btn"></a>
+                <button id="detail-report-btn" class="report-btn" onclick="reportBrokenLink()"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Static Page Overlay -->
+    <div id="static-page-overlay" class="program-detail-overlay">
+        <div class="program-detail-card">
+            <button class="detail-close-btn" onclick="closeStaticOverlay()">&times;</button>
+            <div class="detail-body" style="padding:0">
+                <iframe id="static-iframe" src="" style="width:100%; height:80vh; border:0;"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-content">
+                <p id="footer-text"></p>
+                <div class="footer-social">
+                    <a href="https://www.instagram.com/ayub.bamarny99/" target="_blank" rel="noopener noreferrer" class="social-icon instagram" title="Instagram">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="https://www.tiktok.com/@ayub_gam1ng" target="_blank" rel="noopener noreferrer" class="social-icon tiktok" title="TikTok">
+                        <i class="fab fa-tiktok"></i>
+                    </a>
+                </div>
+                <a href="login.html" style="font-size: 0.75rem; opacity: 0.4; color: var(--text-dim); text-decoration: none; margin-top: 8px; display: inline-block;">Admin Login</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scroll to Top Button -->
+    <button id="scroll-top-btn" class="scroll-top-btn" title="العودة للأعلى">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- AdBlock Modal -->
+    <div class="adblock-modal" id="adblockModal">
+        <div class="adblock-content">
+            <i class="fas fa-ban adblock-icon"></i>
+            <h2 class="adblock-title">تنبيه</h2>
+            <p class="adblock-text">اذا شغلت ad blocker ماراح يشتغل الموقع</p>
+            <button class="adblock-btn" onclick="location.reload()">تحديث الصفحة</button>
+        </div>
+    </div>
+
+    <script src="data.js?v=4.0"></script>
+    <script src="script.js?v=4.0"></script>
+</body>
+</html>

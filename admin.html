@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - إضافة برنامج</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-family: inherit;
+        }
+        .submit-btn {
+            background: var(--primary-color);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        .submit-btn:hover {
+            opacity: 0.9;
+        }
+        .back-link {
+            display: block;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        .icon-preview-wrapper {
+            margin-top: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .icon-preview-img {
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            object-fit: contain;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        // Auth Check
+        if (localStorage.getItem('isAdmin') !== 'true') {
+            window.location.href = 'login.html';
+        }
+    </script>
+    <div class="container">
+        <a href="dashboard.html" class="back-link">← العودة للوحة التحكم</a>
+        
+        <div class="admin-container">
+            <h2 style="margin-bottom: 2rem; text-align: center;">إضافة برنامج جديد</h2>
+            
+            <form id="addProgramForm">
+                <div class="form-group">
+                    <label>اسم البرنامج</label>
+                    <input type="text" id="name" required placeholder="مثال: Adobe Photoshop 2025">
+                </div>
+
+                <div class="form-group">
+                    <label>الوصف (عربي)</label>
+                    <textarea id="desc_ar" required placeholder="وصف البرنامج باللغة العربية"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>الوصف (كردي)</label>
+                    <textarea id="desc_ku" required placeholder="وصف البرنامج باللغة الكردية"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>الوصف (إنجليزي)</label>
+                    <textarea id="desc_en" required placeholder="Description in English"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>الإصدار</label>
+                    <input type="text" id="version" required placeholder="مثال: 2025 v1.0">
+                </div>
+
+                <div class="form-group">
+                    <label>الحجم</label>
+                    <input type="text" id="size" required placeholder="مثال: 2.5 GB">
+                </div>
+
+                <div class="form-group">
+                    <label>لوغو البرنامج</label>
+                    <input type="file" id="iconFile" accept="image/*">
+                    <input type="text" id="icon" placeholder="مثال: ./photo/image.png أو رابط مباشر">
+                    <div class="icon-preview-wrapper">
+                        <img id="iconPreview" class="icon-preview-img" style="display:none;">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>الفئة (القسم)</label>
+                    <select id="category" required>
+                        <option value="design">تصميم ومونتاج (Design)</option>
+                        <option value="office">مكتبية (Office)</option>
+                        <option value="development">برمجة (Development)</option>
+                        <option value="utilities">أدوات (Utilities)</option>
+                        <option value="browsers">متصفحات (Browsers)</option>
+                        <option value="media">ميديا (Media)</option>
+                        <option value="games">ألعاب (Games)</option>
+                        <option value="drivers">تعريفات (Drivers)</option>
+                        <option value="systems">أنظمة تشغيل (Systems)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>رابط التحميل</label>
+                    <input type="text" id="downloadUrl" required placeholder="https://...">
+                </div>
+
+                <button type="submit" class="submit-btn">إضافة البرنامج</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('addProgramForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const newProgram = {
+                id: Date.now(), // Unique ID based on timestamp
+                name: document.getElementById('name').value,
+                desc_ar: document.getElementById('desc_ar').value,
+                desc_ku: document.getElementById('desc_ku').value,
+                desc_en: document.getElementById('desc_en').value,
+                version: document.getElementById('version').value,
+                size: document.getElementById('size').value,
+                icon: document.getElementById('icon').value,
+                category: document.getElementById('category').value,
+                downloadUrl: document.getElementById('downloadUrl').value
+            };
+
+            // Get existing custom programs or initialize empty array
+            let customPrograms = JSON.parse(localStorage.getItem('customPrograms') || '[]');
+            customPrograms.push(newProgram);
+            
+            // Save back to localStorage
+            localStorage.setItem('customPrograms', JSON.stringify(customPrograms));
+            
+            alert('تم إضافة البرنامج بنجاح! سيظهر الآن في الصفحة الرئيسية.');
+            this.reset();
+            document.getElementById('iconPreview').style.display = 'none';
+        });
+        
+        const iconInput = document.getElementById('icon');
+        const iconFileInput = document.getElementById('iconFile');
+        const iconPreview = document.getElementById('iconPreview');
+        
+        iconFileInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                iconInput.value = e.target.result;
+                iconPreview.src = e.target.result;
+                iconPreview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        });
+    </script>
+</body>
+</html>

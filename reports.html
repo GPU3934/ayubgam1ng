@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة البلاغات</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .admin-container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+        }
+        .header-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--text-color);
+            font-size: 2rem;
+        }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 2rem;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .reports-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .report-card {
+            background: var(--bg-color);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .report-info h3 {
+            margin: 0 0 0.5rem 0;
+            color: var(--text-color);
+        }
+        .report-meta {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .delete-btn:hover {
+            background: #dc2626;
+        }
+        .no-reports {
+            text-align: center;
+            color: var(--text-light);
+            padding: 2rem;
+            font-size: 1.2rem;
+        }
+        .clear-all-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 1rem;
+            float: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <a href="dashboard.html" class="back-link">
+            <i class="fas fa-arrow-right"></i>
+            عودة للوحة التحكم
+        </a>
+        
+        <h1 class="header-title">بلاغات الروابط التالفة</h1>
+        
+        <button onclick="clearAllReports()" class="clear-all-btn" id="clear-btn" style="display: none;">
+            <i class="fas fa-trash"></i> حذف جميع البلاغات
+        </button>
+        <div style="clear: both;"></div>
+
+        <div id="reports-list" class="reports-list">
+            <!-- Reports will be loaded here -->
+        </div>
+    </div>
+
+    <script>
+        // Check login
+        if (localStorage.getItem('isAdmin') !== 'true') {
+            window.location.href = 'login.html';
+        }
+
+        // Apply theme
+        const currentTheme = localStorage.getItem('siteTheme') || 'light';
+        document.documentElement.setAttribute('data-theme', currentTheme);
+
+        function loadReports() {
+            const reports = JSON.parse(localStorage.getItem('brokenLinkReports') || '[]');
+            const container = document.getElementById('reports-list');
+            const clearBtn = document.getElementById('clear-btn');
+            
+            container.innerHTML = '';
+            
+            if (reports.length === 0) {
+                container.innerHTML = '<div class="no-reports"><i class="fas fa-check-circle" style="font-size: 3rem; color: #10b981; margin-bottom: 1rem; display: block;"></i>لا توجد بلاغات حالياً</div>';
+                clearBtn.style.display = 'none';
+                return;
+            }
+
+            clearBtn.style.display = 'block';
+
+            // Sort by date (newest first)
+            reports.sort((a, b) => b.id - a.id);
+
+            reports.forEach(report => {
+                const card = document.createElement('div');
+                card.className = 'report-card';
+                card.innerHTML = `
+                    <div class="report-info">
+                        <h3><i class="fas fa-link" style="color: var(--primary-color); margin-left: 8px;"></i>${report.programName}</h3>
+                        <div class="report-meta">
+                            <i class="far fa-calendar-alt"></i> ${report.date}
+                        </div>
+                    </div>
+                    <button onclick="deleteReport(${report.id})" class="delete-btn">
+                        <i class="fas fa-trash-alt"></i> تم الإصلاح (حذف)
+                    </button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function deleteReport(id) {
+            if (confirm('هل أنت متأكد من حذف هذا البلاغ؟')) {
+                let reports = JSON.parse(localStorage.getItem('brokenLinkReports') || '[]');
+                reports = reports.filter(r => r.id !== id);
+                localStorage.setItem('brokenLinkReports', JSON.stringify(reports));
+                loadReports();
+            }
+        }
+
+        function clearAllReports() {
+            if (confirm('هل أنت متأكد من حذف جميع البلاغات؟')) {
+                localStorage.removeItem('brokenLinkReports');
+                loadReports();
+            }
+        }
+
+        // Initial load
+        loadReports();
+    </script>
+</body>
+</html>
